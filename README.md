@@ -3,13 +3,13 @@
 [![Course](https://img.shields.io/badge/NCHU-Research%20Methodology-blue.svg)](https://www.nchu.edu.tw/)
 [![Model Architecture](https://img.shields.io/badge/Framework-YOLOv7-green.svg)](https://github.com/contemplator/nchu-research-method-traffic-violation-model)
 [![License](https://img.shields.io/badge/License-Academic%20Use%20Only-orange.svg)](#)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/contemplator/nchu-research-method-traffic-violation-dataset/blob/feat/458-images/notebooks/NCHU_Research_YOLOv7.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/contemplator/nchu-research-method-traffic-violation-dataset/blob/main/notebooks/NCHU_Research_YOLOv7.ipynb)
 [![Notion Guide](https://img.shields.io/badge/Notion-YOLO7%20操作指南-000000.svg?logo=notion&logoColor=white)](https://app.notion.com/p/YOLO7-3fafe2e0792381c680b2c415a192ccd3?source=copy_link)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-WebGPU%20%E7%B7%9A%E4%B8%8A%E9%AB%94%E9%A9%97-0ea5e9.svg?logo=googlechrome&logoColor=white)](https://traffic-yolo.hung.services/)
 
 本專案為國立中興大學「**研究方法 (Research Methodology)**」期末專題（Part 2: Detection with YOLO）之資料工程、前處理工具與消融實驗管理儲存庫。
 
-針對台灣市區道路情境中常見之**交通號誌、路面標線與交通標誌等關鍵交通設施偵測（Traffic Facility Detection）**，本分支建置客製化 **6 類別、458 張影像**之標註資料集，並搭配 [nchu-research-method-traffic-violation-model](https://github.com/contemplator/nchu-research-method-traffic-violation-model) 於 Google Colab 進行系統化深度學習消融實驗與 4 維度誤差診斷分析。
+針對台灣市區道路情境中常見之**交通號誌、路面標線與交通標誌等關鍵交通設施偵測（Traffic Facility Detection）**，本專案建置客製化 **6 類別、458 張影像**之標註資料集，並搭配 [nchu-research-method-traffic-violation-model](https://github.com/contemplator/nchu-research-method-traffic-violation-model) 於 Google Colab 進行系統化深度學習消融實驗與 4 維度誤差診斷分析。
 
 ---
 
@@ -35,7 +35,7 @@ nchu-research-method-traffic-violation-dataset/
 ├── README.md                                  # [本文件] 專案總覽、6 類別資料集與消融實驗說明
 ├── configs/
 │   ├── traffic_facility.yaml                  # YOLOv7 資料集定義設定檔 (路徑與 6 類別)
-│   ├── traffic_facility_clahe.yaml            # LAB-CLAHE 前處理版資料集設定檔 (供 Exp 10 使用)
+│   ├── traffic_facility_clahe.yaml            # LAB-CLAHE 前處理版資料集設定檔 (供 Exp 10 / 12 / 13 使用)
 │   ├── yolov7-tiny-custom.yaml                # 自訂模型架構檔 (nc=6)
 │   ├── hyp.scratch.custom.yaml.original       # 初版領域調優超參數設定檔 (供 Exp 4 歷史對照)
 │   ├── hyp.scratch.custom.yaml                # 領域調優 v1 超參數設定檔 (供 Exp 5, Exp 6 使用)
@@ -50,7 +50,8 @@ nchu-research-method-traffic-violation-dataset/
 │   ├── split_dataset.py                       # 7:2:1 (Train/Val/Test) 隨機切分與自動打包工具
 │   ├── preprocess_clahe.py                    # LAB 色彩空間 L 通道 CLAHE 對比度增強工具
 │   ├── analyze_test_results.py                # 總對照表、4 象限收斂圖、4 維度誤差與推論對比矩陣工具
-│   └── export_web_onnx.py                     # 將 Exp 5 / Exp 7 / Exp 12 best.pt 匯出為瀏覽器 ONNX 模型
+│   ├── export_web_onnx.py                     # 將 Exp 5 / Exp 7 / Exp 12 best.pt 匯出為瀏覽器 ONNX 模型
+│   └── colab_run.py                           # 本地透過 google-colab-cli 直連 Colab GPU 執行與拉回結果工具
 ├── web/                                       # 純瀏覽器端 ONNX Runtime Web 三模型即時對比網站原始碼
 ├── notebooks/
 │   └── NCHU_Research_YOLOv7.ipynb             # Google Colab 雲端訓練、評估與消融分析標準筆記本
@@ -58,7 +59,7 @@ nchu-research-method-traffic-violation-dataset/
 │   ├── annotated/                             # 已標註之有效圖片 (.jpg)、原始標註檔 (.json) 與 classes.txt
 │   ├── labels/                                # 匯出之標準 YOLO 標籤檔 (.txt)
 │   ├── dataset/                               # 切分後之標準 YOLO 格式 (train/val/test)
-│   ├── dataset_clahe/                         # CLAHE 前處理後之影像副本 (供 Exp 10 使用)
+│   ├── dataset_clahe/                         # CLAHE 前處理後之影像副本 (供 Exp 10 / 12 / 13 使用)
 │   └── dataset.zip                            # 一鍵自動打包產生之雲端訓練壓縮檔
 ├── sample_videos/                             # 測試用台灣市區行車記錄器短片
 └── results/                                   # 消融實驗輸出圖表、混淆矩陣與最佳權重備份
@@ -149,7 +150,7 @@ python scripts/preprocess_clahe.py
 
 ## 🔬 消融實驗規劃 (Ablation Study Matrix)
 
-本分支採用 **Append-Only 消融實驗架構（`Exp 1 ~ Exp 13`）**，完整保留歷史基準設定（`Exp 1 ~ Exp 6`），並往後累加高解析度、領域超參數 v2、LAB-CLAHE 前處理與 Tiny-960 突破組等進階實驗（`Exp 7 ~ Exp 13`）。詳細設計原則請參閱 [docs/NEXT_STAGE_EXPERIMENT_PLAN.md](docs/NEXT_STAGE_EXPERIMENT_PLAN.md)。
+本專案採用 **Append-Only 消融實驗架構（`Exp 1 ~ Exp 13`）**，完整保留歷史基準設定（`Exp 1 ~ Exp 6`），並往後累加高解析度、領域超參數 v2、LAB-CLAHE 前處理與 Tiny-960 突破組等進階實驗（`Exp 7 ~ Exp 13`）。詳細設計原則請參閱 [docs/NEXT_STAGE_EXPERIMENT_PLAN.md](docs/NEXT_STAGE_EXPERIMENT_PLAN.md)。
 
 ### 1. 保留基準組 (`Exp 1 ~ Exp 6`)
 
@@ -180,15 +181,34 @@ python scripts/preprocess_clahe.py
 
 ## 🚀 Google Colab 雲端訓練操作簡介
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/contemplator/nchu-research-method-traffic-violation-dataset/blob/feat/458-images/notebooks/NCHU_Research_YOLOv7.ipynb)
+> Python 3.12+/3.13、PyTorch 2.6+、NumPy 2.x 與 Colab 相容性均已原生整合於 [nchu-research-method-traffic-violation-model](https://github.com/contemplator/nchu-research-method-traffic-violation-model)，無需額外熱修補。
+
+### 方式 A：瀏覽器開啟 Colab Notebook（完整 `Exp 1 ~ Exp 13` 流程）
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/contemplator/nchu-research-method-traffic-violation-dataset/blob/main/notebooks/NCHU_Research_YOLOv7.ipynb)
 
 1. 將本地一鍵生成之 **`data/dataset.zip`** 上傳至個人 Google Drive 的 `NCHU_YOLO_Project_Traffic_Facility_6_classes/` 目錄中（即 `NCHU_YOLO_Project_Traffic_Facility_6_classes/dataset.zip`）。
-2. 點擊上方按鈕直接於 Google Colab 開啟 [notebooks/NCHU_Research_YOLOv7.ipynb](https://colab.research.google.com/github/contemplator/nchu-research-method-traffic-violation-dataset/blob/feat/458-images/notebooks/NCHU_Research_YOLOv7.ipynb)。
+2. 點擊上方按鈕直接於 Google Colab 開啟 [notebooks/NCHU_Research_YOLOv7.ipynb](https://colab.research.google.com/github/contemplator/nchu-research-method-traffic-violation-dataset/blob/main/notebooks/NCHU_Research_YOLOv7.ipynb)。
 3. 依序執行儲存格：
    * 掛載 Google Drive
-   * Clone 模型倉庫 [nchu-research-method-traffic-violation-model](https://github.com/contemplator/nchu-research-method-traffic-violation-model) 與 `feat/458-images` 分支
-   * 自動解壓縮 `dataset.zip`、執行標註品質驗證與 LAB-CLAHE 前處理，並啟動 `Exp 1 ~ Exp 10` 結構化消融訓練迴圈
-   * 執行 Validation-First 門檻搜尋、Test 盲測評估、4 維度誤差診斷與推論對比矩陣，並一鍵打包回傳成果 (`results_summary_458_exp1_to_10.zip`)
+   * Clone 模型倉庫 [nchu-research-method-traffic-violation-model](https://github.com/contemplator/nchu-research-method-traffic-violation-model)（`main`）與本專案 `main` 分支，並以 `requirements-colab.txt` 安裝依賴
+   * 自動解壓縮 `dataset.zip`、執行標註品質驗證與 LAB-CLAHE 前處理，並啟動 `Exp 1 ~ Exp 13` 結構化消融訓練迴圈
+   * 執行 Validation-First 門檻搜尋、Test 盲測評估、4 維度誤差診斷與推論對比矩陣，並一鍵打包回傳成果 (`results_summary_458_exp1_to_13.zip`)
+
+### 方式 B：本地透過 `google-colab-cli` 直連 Colab GPU（開發除錯推薦）
+
+使用 [scripts/colab_run.py](scripts/colab_run.py) 可直接將本地尚未 push 的 `model` 與 `dataset` 程式碼打包上傳至 Colab GPU 執行（大檔 `dataset.zip` 自動分片上傳合併），並自動將 `best.pt`、`results.txt` 與圖表拉回 `outputs/colab_runs/` 後釋放 VM：
+
+```bash
+# 一次性安裝本機全域 Colab CLI（首次執行會自動觸發瀏覽器 Google OAuth 登入）
+uv tool install google-colab-cli
+
+# 執行相容性與 1 epoch --multi-scale 端對端 Smoke Test
+python3 scripts/colab_run.py --mode smoke --gpu T4
+
+# 執行指定訓練實驗（可加 --keep-session / --reuse-session 連續除錯）
+python3 scripts/colab_run.py --mode train --gpu T4 --epochs 50 --name debug_tiny
+```
 
 ---
 
