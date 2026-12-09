@@ -118,6 +118,17 @@ def split_yolo_dataset(
             shutil.copy2(os.path.join(images_dir, img_name), os.path.join(img_out, img_name))
             # 複製標籤
             shutil.copy2(os.path.join(actual_labels_dir, txt_name), os.path.join(lbl_out, txt_name))
+
+    # 複製 classes.txt 與 data.yaml 至 dataset 根目錄以利對照
+    for cdir in [actual_labels_dir, images_dir]:
+        cpath = os.path.join(cdir, "classes.txt")
+        if os.path.exists(cpath):
+            shutil.copy2(cpath, os.path.join(output_dir, "classes.txt"))
+            break
+
+    yaml_src = "configs/traffic_facility.yaml"
+    if os.path.exists(yaml_src):
+        shutil.copy2(yaml_src, os.path.join(output_dir, "data.yaml"))
                 
     print(f"✅ 資料集標準 YOLO 格式切分完畢！成果已儲存至: {output_dir}")
     print(f"   ├── {output_dir}train/ (images: {len(splits['train'])}, labels: {len(splits['train'])})")
@@ -127,7 +138,7 @@ def split_yolo_dataset(
     # 自動打包為 dataset.zip
     if make_zip:
         create_dataset_zip(output_dir, zip_path)
-        print(f"\n🚀 下一步：直接將 `{zip_path}` 上傳至 Google Drive 根目錄，即可無縫啟動 Colab 消融訓練！\n")
+        print(f"\n🚀 下一步：直接將 `{zip_path}` 上傳至 Google Drive 的 `NCHU_YOLO_Project_Traffic_Facility_6_classes/` 目錄，即可無縫啟動 Colab 消融訓練！\n")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="YOLO 資料集隨機切分與打包工具 (7:2:1)")

@@ -10,6 +10,10 @@ Thumbs.db
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
 
+# Presentation build artifacts and chart-processing temporary files
+/.presentation_build/
+/.chart-data-*/
+
 # Data & Large Archives (Do not commit raw images or huge zips to git)
 data/raw/
 data/annotated/
@@ -26,9 +30,15 @@ runs/
 weights/
 results/*
 !results/.gitkeep
+outputs/colab_runs/
 
 # Keep empty folder structures with .gitkeep
 !.gitkeep
 !configs/
 !scripts/
 !notebooks/
+
+# Web demo build & runtime assets
+web/node_modules/
+web/dist/
+web/public/ort/
