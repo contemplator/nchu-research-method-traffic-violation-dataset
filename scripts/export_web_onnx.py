@@ -53,13 +53,7 @@ def export_single(yolov7_dir: Path, pt_path: Path, out_path: Path, img_size: int
 
     print(f"\n=== Exporting {pt_path} -> {out_path} (img_size={img_size}) ===")
     device = torch.device("cpu")
-    # PyTorch >= 2.6 defaults torch.load(weights_only=True); YOLOv7 checkpoints store nn.Module objects
-    orig_load = torch.load
-    torch.load = lambda *a, **kw: orig_load(*a, **{**kw, "weights_only": False})
-    try:
-        model = attempt_load(str(pt_path), map_location=device)
-    finally:
-        torch.load = orig_load
+    model = attempt_load(str(pt_path), map_location=device)
     model.eval()
     model.float()
 

@@ -30,6 +30,7 @@ runs/
 weights/
 results/*
 !results/.gitkeep
+outputs/colab_runs/
 
 # Keep empty folder structures with .gitkeep
 !.gitkeep
